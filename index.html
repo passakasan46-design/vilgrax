@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>W.A.P. Udithshal — Graphic Designer & Zylo Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-20px) scale(1.05); }
+    }
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.5; }
+    }
+    .animate-float { animation: float 8s ease-in-out infinite; }
+    .animate-float-delayed { animation: float 10s ease-in-out 2s infinite; }
+    .animate-pulse-slow { animation: pulseSlow 6s ease-in-out infinite; }
+    .bg-grid {
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+    @media print {
+      body {
+        background: #0a0a0a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#0a0a0a] text-gray-100 antialiased selection:bg-[#e50914] selection:text-white overflow-x-hidden">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const Icon = ({ name, className = "w-4 h-4" }) => {
+      const ref = useRef(null);
+      useEffect(() => {
+        if (!ref.current || !window.lucide) return;
+        const iconDef = window.lucide.icons?.[name];
+        if (!iconDef) return;
+        const svg = window.lucide.createElement(iconDef);
+        className.split(" ").filter(Boolean).forEach((c) => svg.classList.add(c));
+        ref.current.innerHTML = "";
+        ref.current.appendChild(svg);
+      }, [name, className]);
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" />;
+    };
+
+    const CV_DATA = {
+      name: "W.A.P. Udithshal",
+      title: "Graphic Designer",
+      heroSubtitle: "Graphic Designer & Founder of Zylo Studio",
+      summary:
+        "Motivated 19-year-old combining a Graphic Design certificate with practical computer and server-development skills. Quick learner, reliable troubleshooter, and comfortable working across visual and technical tasks to support a fast-paced team.",
+      personalInfo: {
+        phone: "0742898866",
+        email: "udithshal@gmail.com",
+        address: "No.119/A, Udagedara watta, Imbulgoda, Akuressa.",
+        idNumber: "200706502469",
+        dob: "05/03/2007",
+      },
+      experience: [
+        {
+          role: "Founder & Graphic Designer",
+          company: "Zylo Studio (Freelance)",
+          period: "September 2024 – Present",
+          description:
+            "Founded and operated a personal graphic design studio creating branding visuals, posters, social media assets, and web portfolio layouts. Managed client feedback, revisions, and final file delivery end-to-end.",
+          highlights: [
+            "Branding Visuals",
+            "Poster Design",
+            "Social Media Assets",
+            "Web Portfolio Layouts",
+          ],
+        },
+      ],
+      skills: [
+        { name: "Adobe Photoshop", level: 90, icon: "Palette" },
+        { name: "Server Configuration", level: 80, icon: "Server" },
+        { name: "Troubleshooting", level: 85, icon: "Wrench" },
+        { name: "Layout Design", level: 85, icon: "Layout" },
+        { name: "Teamwork", level: 90, icon: "Users" },
+        { name: "Content Creation", level: 75, icon: "Sparkles" },
+      ],
+      languages: [
+        { name: "Sinhala", level: 100, label: "Native" },
+        { name: "English", level: 75, label: "Proficient" },
+      ],
+      education: [
+        {
+          exam: "G.C.E. Advanced Level (A/L) Examination - 2026",
+          stream: "Subject Stream: Commerce",
+          year: "2026",
+          results: [
+            { subject: "Business Studies", grade: "C" },
+            { subject: "Accounting", grade: "C" },
+            { subject: "Economics", grade: "S" },
+          ],
+        },
+        {
+          exam: "G.C.E. Ordinary Level (O/L) Examination - 2023",
+          stream: "National Examination",
+          year: "2023",
+          results: [
+            { subject: "Art", grade: "A" },
+            { subject: "Business & Accounting Studies", grade: "A" },
+            { subject: "Health & Physical Education", grade: "A" },
+            { subject: "Mathematics", grade: "B" },
+            { subject: "Buddhism", grade: "B" },
+            { subject: "Science", grade: "B" },
+            { subject: "History", grade: "B" },
+            { subject: "Sinhala Language & Literature", grade: "C" },
+            { subject: "English Language", grade: "C" },
+          ],
+        },
+      ],
+      courses: [
+        {
+          title: "Certificate in Graphic Design",
+          institution: "Master.lk (Completed)",
+          date: "August 2024",
+        },
+      ],
+      hobbies: [
+        { name: "Digital Art", icon: "Palette" },
+        { name: "UI/Poster Design", icon: "Monitor" },
+        { name: "Custom Server Setup", icon: "Server" },
+        { name: "Tech Troubleshooting", icon: "Cpu" },
+      ],
+    };
+
+    function useInView(options = { threshold: 0.15 }) {
+      const ref = useRef(null);
+      const [isVisible, setIsVisible] = useState(false);
+
+      useEffect(() => {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            observer.unobserve(entry.target);
+          }
+        }, options);
+
+        if (ref.current) observer.observe(ref.current);
+        return () => observer.disconnect();
+      }, []);
+
+      return [ref, isVisible];
+    }
+
+    const Reveal = ({ children, delay = 0, className = "" }) => {
+      const [ref, isVisible] = useInView();
+      return (
+        <div
+          ref={ref}
+          style={{ transitionDelay: `${delay}ms` }}
+          className={`transition-all duration-700 ease-out transform ${
+            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+          } ${className}`}
+        >
+          {children}
+        </div>
+      );
+    };
+
+    const Typewriter = ({ text, speed = 55, delay = 300 }) => {
+      const [displayedText, setDisplayedText] = useState("");
+      const [started, setStarted] = useState(false);
+
+      useEffect(() => {
+        const t = setTimeout(() => setStarted(true), delay);
+        return () => clearTimeout(t);
+      }, [delay]);
+
+      useEffect(() => {
+        if (!started || displayedText.length >= text.length) return;
+        const t = setTimeout(() => {
+          setDisplayedText(text.slice(0, displayedText.length + 1));
+        }, speed);
+        return () => clearTimeout(t);
+      }, [displayedText, text, speed, started]);
+
+      return (
+        <span>
+          {displayedText}
+          <span className="inline-block w-[3px] h-[1em] bg-[#e50914] ml-1 align-middle animate-pulse" />
+        </span>
+      );
+    };
+
+    const CircularSkill = ({ name, level, icon }) => {
+      const [ref, isVisible] = useInView({ threshold: 0.2 });
+      const radius = 42;
+      const circumference = 2 * Math.PI * radius;
+      const strokeDashoffset = isVisible
+        ? circumference - (level / 100) * circumference
+        : circumference;
+
+      return (
+        <div
+          ref={ref}
+          className="group relative bg-[#141414] border border-white/5 hover:border-[#e50914]/50 rounded-2xl p-6 flex flex-col items-center justify-center text-center transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_10px_35px_-10px_rgba(229,9,20,0.35)]"
+        >
+          <div className="relative w-28 h-28 flex items-center justify-center mb-4">
+            <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r={radius} fill="transparent" stroke="#242424" strokeWidth="7" />
+              <circle
+                cx="50"
+                cy="50"
+                r={radius}
+                fill="transparent"
+                stroke="url(#redGradient)"
+                strokeWidth="7"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={strokeDashoffset}
+                className="transition-all duration-1000 ease-out drop-shadow-[0_0_8px_rgba(229,9,20,0.6)]"
+              />
+              <defs>
+                <linearGradient id="redGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#e50914" />
+                  <stop offset="100%" stopColor="#ff3b47" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <Icon name={icon} className="w-5 h-5 text-[#ff1e2d] mb-0.5 transition-transform duration-300 group-hover:scale-110" />
+              <span className="text-lg font-bold text-white tracking-tight">
+                {isVisible ? level : 0}%
+              </span>
+            </div>
+          </div>
+          <h4 className="text-sm sm:text-base font-semibold text-gray-200 group-hover:text-white transition-colors">
+            {name}
+          </h4>
+        </div>
+      );
+    };
+
+    const LanguageBar = ({ name, level, label }) => {
+      const [ref, isVisible] = useInView({ threshold: 0.2 });
+      return (
+        <div ref={ref} className="mb-5 last:mb-0">
+          <div className="flex justify-between items-center mb-2">
+            <div className="flex items-center gap-2">
+              <Icon name="Globe" className="w-4 h-4 text-[#e50914]" />
+              <span className="font-semibold text-white">{name}</span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-[#e50914]/15 text-[#ff4d57] border border-[#e50914]/30">
+                {label}
+              </span>
+            </div>
+            <span className="text-sm font-bold text-gray-300">{level}%</span>
+          </div>
+          <div className="w-full h-2.5 bg-[#222] rounded-full overflow-hidden">
+            <div
+              style={{ width: isVisible ? `${level}%` : "0%" }}
+              className="h-full bg-gradient-to-r from-[#b80710] via-[#e50914] to-[#ff3b47] rounded-full transition-all duration-1000 ease-out shadow-[0_0_12px_rgba(229,9,20,0.7)]"
+            />
+          </div>
+        </div>
+      );
+    };
+
+    function App() {
+      const [activeSection, setActiveSection] = useState("home");
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [copiedField, setCopiedField] = useState(null);
+      const [scrolled, setScrolled] = useState(false);
+
+      const navLinks = [
+        { id: "home", label: "Home" },
+        { id: "about", label: "About" },
+        { id: "experience", label: "Experience" },
+        { id: "skills", label: "Skills" },
+        { id: "education", label: "Education" },
+        { id: "contact", label: "Contact" },
+      ];
+
+      useEffect(() => {
+        const handleScroll = () => {
+          setScrolled(window.scrollY > 40);
+          const scrollPos = window.scrollY + 140;
+          navLinks.forEach(({ id }) => {
+            const el = document.getElementById(id);
+            if (el && scrollPos >= el.offsetTop && scrollPos < el.offsetTop + el.offsetHeight) {
+              setActiveSection(id);
+            }
+          });
+        };
+        window.addEventListener("scroll", handleScroll);
+        return () => window.removeEventListener("scroll", handleScroll);
+      }, []);
+
+      const handleCopy = (text, field) => {
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        setCopiedField(field);
+        setTimeout(() => setCopiedField(null), 2000);
+      };
+
+      const scrollTo = (id) => {
+        setMobileMenuOpen(false);
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      };
+
+      const getGradeStyle = (grade) => {
+        switch (grade) {
+          case "A":
+            return "bg-[#e50914] text-white border-[#ff3b47] shadow-[0_0_10px_rgba(229,9,20,0.4)]";
+          case "B":
+            return "bg-white/10 text-white border-white/25";
+          case "C":
+            return "bg-[#1f1f1f] text-gray-300 border-white/10";
+          default:
+            return "bg-[#1a1a1a] text-gray-400 border-white/10";
+        }
+      };
+
+      return (
+        <div className="min-h-screen bg-[#0a0a0a] text-gray-100 relative">
+          <div className="fixed inset-0 pointer-events-none z-0 no-print">
+            <div className="absolute inset-0 bg-grid" />
+            <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#e50914]/20 rounded-full blur-[120px] animate-float" />
+            <div className="absolute top-1/3 -right-32 w-[28rem] h-[28rem] bg-[#b80710]/15 rounded-full blur-[140px] animate-float-delayed" />
+            <div className="absolute bottom-0 left-1/3 w-96 h-96 bg-[#ff1e2d]/10 rounded-full blur-[130px] animate-pulse-slow" />
+          </div>
+
+          <header
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 no-print ${
+              scrolled
+                ? "bg-[#0a0a0a]/85 backdrop-blur-md border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.6)] py-3"
+                : "bg-transparent py-5"
+            }`}
+          >
+            <div className="max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between">
+              <button onClick={() => scrollTo("home")} className="flex items-center gap-2.5 group">
+                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#e50914] to-[#990008] flex items-center justify-center font-extrabold text-white text-lg shadow-[0_0_15px_rgba(229,9,20,0.5)] group-hover:scale-105 transition-transform">
+                  U
+                </div>
+                <div className="text-left leading-tight">
+                  <span className="block text-sm font-bold tracking-wider text-white group-hover:text-[#ff1e2d] transition-colors">
+                    UDITHSHAL
+                  </span>
+                  <span className="block text-[10px] tracking-[0.2em] text-gray-400 uppercase">
+                    Zylo Studio
+                  </span>
+                </div>
+              </button>
+
+              <nav className="hidden md:flex items-center gap-1 bg-[#141414]/80 border border-white/10 rounded-full px-2 py-1.5 backdrop-blur-md">
+                {navLinks.map((link) => (
+                  <button
+                    key={link.id}
+                    onClick={() => scrollTo(link.id)}
+                    className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-300 ${
+                      activeSection === link.id
+                        ? "bg-[#e50914] text-white shadow-[0_0_15px_rgba(229,9,20,0.5)]"
+                        : "text-gray-300 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    {link.label}
+                  </button>
+                ))}
+              </nav>
+
+              <div className="hidden md:flex items-center gap-3">
+                <button
+                  onClick={() => window.print()}
+                  className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-[#e50914] border border-white/15 hover:border-[#e50914] text-sm font-medium text-white transition-all duration-300 hover:shadow-[0_0_20px_rgba(229,9,20,0.5)]"
+                >
+                  <Icon name="Download" className="w-4 h-4" />
+                  <span>Print CV</span>
+                </button>
+              </div>
+
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="md:hidden p-2 rounded-lg bg-[#141414] border border-white/10 text-gray-200 hover:text-white hover:border-[#e50914]"
+                aria-label="Toggle Menu"
+              >
+                <Icon name={mobileMenuOpen ? "X" : "Menu"} className="w-5 h-5" />
+              </button>
+            </div>
+
+            {mobileMenuOpen && (
+              <div className="md:hidden bg-[#0f0f0f]/95 backdrop-blur-xl border-b border-white/10 px-5 pt-3 pb-5 space-y-2">
+                {navLinks.map((link) => (
+                  <button
+                    key={link.id}
+                    onClick={() => scrollTo(link.id)}
+                    className={`block w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                      activeSection === link.id ? "bg-[#e50914] text-white" : "text-gray-300 hover:bg-white/5"
+                    }`}
+                  >
+                    {link.label}
+                  </button>
+                ))}
+                <button
+                  onClick={() => window.print()}
+                  className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm font-medium text-white hover:bg-[#e50914] transition-colors"
+                >
+                  <Icon name="Download" className="w-4 h-4" />
+                  <span>Print / Download CV</span>
+                </button>
+              </div>
+            )}
+          </header>
+
+          <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-28 pb-20">
+            <section id="home" className="min-h-[82vh] flex flex-col justify-center py-10 lg:py-16">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div className="lg:col-span-7 space-y-6">
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e50914]/10 border border-[#e50914]/30 text-[#ff3b47] text-xs font-semibold tracking-wider uppercase">
+                    <span className="w-2 h-2 rounded-full bg-[#e50914] animate-ping" />
+                    Available for Freelance & Opportunities
+                  </div>
+
+                  <div>
+                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
+                      {CV_DATA.name}
+                    </h1>
+                    <p className="mt-3 text-xl sm:text-2xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#ff1e2d] via-[#ff4d57] to-white min-h-[2rem]">
+                      <Typewriter text={CV_DATA.heroSubtitle} />
+                    </p>
+                  </div>
+
+                  <p className="text-gray-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                    {CV_DATA.summary}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-4 pt-2 no-print">
+                    <a
+                      href="#experience"
+                      onClick={(e) => { e.preventDefault(); scrollTo("experience"); }}
+                      className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#e50914] to-[#b80710] hover:from-[#ff1e2d] hover:to-[#e50914] text-white font-semibold text-sm sm:text-base transition-all duration-300 shadow-[0_0_25px_rgba(229,9,20,0.45)] hover:shadow-[0_0_35px_rgba(229,9,20,0.7)] hover:-translate-y-0.5"
+                    >
+                      <Icon name="ExternalLink" className="w-4 h-4 group-hover:rotate-12 transition-transform" />
+                      <span>Graphic Design Portfolio</span>
+                    </a>
+
+                    <button
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#141414] hover:bg-[#1f1f1f] border border-white/15 hover:border-[#e50914]/60 text-white font-semibold text-sm sm:text-base transition-all duration-300 hover:-translate-y-0.5"
+                    >
+                      <Icon name="Download" className="w-4 h-4 text-[#ff1e2d]" />
+                      <span>Download / Print CV</span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3 pt-4">
+                    <button
+                      onClick={() => handleCopy(CV_DATA.personalInfo.phone, "hero-phone")}
+                      className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#141414] border border-white/10 hover:border-[#e50914]/50 text-xs sm:text-sm text-gray-300 hover:text-white transition-all"
+                    >
+                      <Icon name="Phone" className="w-3.5 h-3.5 text-[#e50914]" />
+                      <span>{CV_DATA.personalInfo.phone}</span>
+                      <Icon name={copiedField === "hero-phone" ? "Check" : "Copy"} className={`w-3.5 h-3.5 ${copiedField === "hero-phone" ? "text-green-400" : "opacity-60"}`} />
+                    </button>
+
+                    <button
+                      onClick={() => handleCopy(CV_DATA.personalInfo.email, "hero-email")}
+                      className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#141414] border border-white/10 hover:border-[#e50914]/50 text-xs sm:text-sm text-gray-300 hover:text-white transition-all"
+                    >
+                      <Icon name="Mail" className="w-3.5 h-3.5 text-[#e50914]" />
+                      <span>{CV_DATA.personalInfo.email}</span>
+                      <Icon name={copiedField === "hero-email" ? "Check" : "Copy"} className={`w-3.5 h-3.5 ${copiedField === "hero-email" ? "text-green-400" : "opacity-60"}`} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 flex justify-center">
+                  <div className="relative w-full max-w-sm">
+                    <div className="absolute -inset-1 bg-gradient-to-br from-[#e50914] via-[#750006] to-transparent rounded-3xl blur-lg opacity-40 animate-pulse-slow" />
+                    <div className="relative bg-[#141414] border border-white/10 rounded-3xl p-7 shadow-2xl">
+                      <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
+                        <div>
+                          <p className="text-xs uppercase tracking-[0.2em] text-[#ff1e2d] font-bold">Profile ID</p>
+                          <h2 className="text-lg font-bold text-white mt-0.5">{CV_DATA.title}</h2>
+                        </div>
+                        <div className="w-12 h-12 rounded-2xl bg-[#e50914]/15 border border-[#e50914]/40 flex items-center justify-center">
+                          <Icon name="Palette" className="w-6 h-6 text-[#ff1e2d]" />
+                        </div>
+                      </div>
+
+                      <div className="space-y-4 text-sm">
+                        <div className="flex items-start gap-3">
+                          <Icon name="CreditCard" className="w-4 h-4 text-[#e50914] mt-0.5" />
+                          <div>
+                            <p className="text-gray-400 text-xs">ID Number</p>
+                            <p className="text-white font-mono font-medium">{CV_DATA.personalInfo.idNumber}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-3">
+                          <Icon name="Calendar" className="w-4 h-4 text-[#e50914] mt-0.5" />
+                          <div>
+                            <p className="text-gray-400 text-xs">Date of Birth</p>
+                            <p className="text-white font-medium">{CV_DATA.personalInfo.dob}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-3">
+                          <Icon name="MapPin" className="w-4 h-4 text-[#e50914] mt-0.5" />
+                          <div>
+                            <p className="text-gray-400 text-xs">Location</p>
+                            <p className="text-white font-medium leading-snug">{CV_DATA.personalInfo.address}</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-gray-400">
+                        <span>Founder, Zylo Studio</span>
+                        <span className="text-[#ff3b47] font-semibold">Est. 2024</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section id="about" className="py-16 scroll-mt-20">
+              <Reveal>
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="w-1.5 h-8 bg-[#e50914] rounded-full shadow-[0_0_12px_#e50914]" />
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">About & Hobbies</h2>
+                </div>
+              </Reveal>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <Reveal className="lg:col-span-7" delay={100}>
+                  <div className="h-full bg-[#141414] border border-white/5 hover:border-[#e50914]/40 rounded-2xl p-7 transition-all duration-300">
+                    <h3 className="text-lg font-bold text-white mb-3 flex items-center gap-2">
+                      <Icon name="Sparkles" className="w-5 h-5 text-[#e50914]" />
+                      Professional Summary
+                    </h3>
+                    <p className="text-gray-300 leading-relaxed text-sm sm:text-base">{CV_DATA.summary}</p>
+                    <div className="mt-6 pt-6 border-t border-white/10 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                      <div className="bg-[#0d0d0d] border border-white/5 rounded-xl p-3.5 text-center">
+                        <p className="text-2xl font-extrabold text-[#ff1e2d]">19</p>
+                        <p className="text-xs text-gray-400 mt-0.5">Years Old</p>
+                      </div>
+                      <div className="bg-[#0d0d0d] border border-white/5 rounded-xl p-3.5 text-center">
+                        <p className="text-2xl font-extrabold text-white">2024</p>
+                        <p className="text-xs text-gray-400 mt-0.5">Zylo Studio</p>
+                      </div>
+                      <div className="bg-[#0d0d0d] border border-white/5 rounded-xl p-3.5 text-center col-span-2 sm:col-span-1">
+                        <p className="text-2xl font-extrabold text-white">6+</p>
+                        <p className="text-xs text-gray-400 mt-0.5">Core Skills</p>
+                      </div>
+                    </div>
+                  </div>
+                </Reveal>
+
+                <Reveal className="lg:col-span-5" delay={200}>
+                  <div className="h-full bg-[#141414] border border-white/5 hover:border-[#e50914]/40 rounded-2xl p-7 transition-all duration-300">
+                    <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                      <Icon name="Code2" className="w-5 h-5 text-[#e50914]" />
+                      Hobbies & Interests
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {CV_DATA.hobbies.map((hobby, idx) => (
+                        <div
+                          key={idx}
+                          className="group flex items-center gap-3 p-3.5 rounded-xl bg-[#0d0d0d] border border-white/10 hover:border-[#e50914] hover:bg-[#e50914]/10 transition-all duration-300 hover:-translate-y-1 cursor-default"
+                        >
+                          <div className="p-2 rounded-lg bg-[#e50914]/15 text-[#ff1e2d] group-hover:bg-[#e50914] group-hover:text-white transition-colors">
+                            <Icon name={hobby.icon} className="w-4 h-4" />
+                          </div>
+                          <span className="text-sm font-medium text-gray-200 group-hover:text-white">{hobby.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </Reveal>
+              </div>
+            </section>
+
+            <section id="experience" className="py-16 scroll-mt-20">
+              <Reveal>
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="w-1.5 h-8 bg-[#e50914] rounded-full shadow-[0_0_12px_#e50914]" />
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Experience & Certification</h2>
+                </div>
+              </Reveal>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <Reveal className="lg:col-span-7" delay={100}>
+                  {CV_DATA.experience.map((exp, idx) => (
+                    <div
+                      key={idx}
+                      className="group relative bg-[#141414] border border-white/5 hover:border-[#e50914]/60 rounded-2xl p-7 transition-all duration-500 hover:shadow-[0_12px_40px_-15px_rgba(229,9,20,0.4)]"
+                    >
+                      <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-[#e50914] to-transparent rounded-l-2xl" />
+                      <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
+                        <div>
+                          <div className="flex items-center gap-2 text-[#ff3b47] text-xs font-bold uppercase tracking-wider mb-1">
+                            <Icon name="Briefcase" className="w-3.5 h-3.5" />
+                            <span>Work Experience</span>
+                          </div>
+                          <h3 className="text-xl font-bold text-white">{exp.role}</h3>
+                          <p className="text-gray-300 font-medium">{exp.company}</p>
+                        </div>
+                        <span className="px-3 py-1 rounded-full bg-[#e50914]/15 border border-[#e50914]/30 text-[#ff4d57] text-xs font-semibold">
+                          {exp.period}
+                        </span>
+                      </div>
+                      <p className="text-gray-300 text-sm sm:text-base leading-relaxed mb-5">{exp.description}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {exp.highlights.map((tag, tIdx) => (
+                          <span
+                            key={tIdx}
+                            className="px-3 py-1 rounded-lg bg-[#0d0d0d] border border-white/10 text-xs font-medium text-gray-300 group-hover:border-[#e50914]/40 transition-colors"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </Reveal>
+
+                <Reveal className="lg:col-span-5" delay={200}>
+                  {CV_DATA.courses.map((course, idx) => (
+                    <div
+                      key={idx}
+                      className="h-full bg-[#141414] border border-white/5 hover:border-[#e50914]/60 rounded-2xl p-7 flex flex-col justify-between transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_12px_40px_-15px_rgba(229,9,20,0.35)]"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2 text-[#ff3b47] text-xs font-bold uppercase tracking-wider mb-3">
+                          <Icon name="Award" className="w-4 h-4" />
+                          <span>Completed Course</span>
+                        </div>
+                        <h3 className="text-xl font-bold text-white mb-2">{course.title}</h3>
+                        <p className="text-gray-300 font-medium text-sm mb-4">{course.institution}</p>
+                      </div>
+                      <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+                        <span className="text-xs text-gray-400">Issued Date</span>
+                        <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-white">
+                          {course.date}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </Reveal>
+              </div>
+            </section>
+
+            <section id="skills" className="py-16 scroll-mt-20">
+              <Reveal>
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="w-1.5 h-8 bg-[#e50914] rounded-full shadow-[0_0_12px_#e50914]" />
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Skills & Languages</h2>
+                </div>
+              </Reveal>
+
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+                {CV_DATA.skills.map((skill, idx) => (
+                  <Reveal key={idx} delay={idx * 80}>
+                    <CircularSkill name={skill.name} level={skill.level} icon={skill.icon} />
+                  </Reveal>
+                ))}
+              </div>
+
+              <Reveal delay={200}>
+                <div className="bg-[#141414] border border-white/5 hover:border-[#e50914]/40 rounded-2xl p-7 transition-all duration-300">
+                  <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                    <Icon name="Globe" className="w-5 h-5 text-[#e50914]" />
+                    Language Proficiency
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                    {CV_DATA.languages.map((lang, idx) => (
+                      <LanguageBar key={idx} name={lang.name} level={lang.level} label={lang.label} />
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+            </section>
+
+            <section id="education" className="py-16 scroll-mt-20">
+              <Reveal>
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="w-1.5 h-8 bg-[#e50914] rounded-full shadow-[0_0_12px_#e50914]" />
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Education</h2>
+                </div>
+              </Reveal>
+
+              <div className="relative pl-6 sm:pl-8 border-l-2 border-[#e50914]/30 space-y-8">
+                {CV_DATA.education.map((edu, idx) => (
+                  <Reveal key={idx} delay={idx * 150} className="relative">
+                    <div className="absolute -left-[33px] sm:-left-[41px] top-6 w-4 h-4 rounded-full bg-[#e50914] border-4 border-[#0a0a0a] shadow-[0_0_12px_#e50914]" />
+                    <div className="bg-[#141414] border border-white/5 hover:border-[#e50914]/50 rounded-2xl p-6 sm:p-7 transition-all duration-300 hover:shadow-[0_10px_30px_-10px_rgba(229,9,20,0.25)]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-white/10">
+                        <div>
+                          <div className="flex items-center gap-2 text-[#ff3b47] text-xs font-bold uppercase tracking-wider mb-1">
+                            <Icon name="GraduationCap" className="w-4 h-4" />
+                            <span>{edu.stream}</span>
+                          </div>
+                          <h3 className="text-lg sm:text-xl font-bold text-white">{edu.exam}</h3>
+                        </div>
+                        <span className="px-3 py-1 rounded-full bg-[#e50914]/15 border border-[#e50914]/30 text-[#ff4d57] text-xs font-bold">
+                          {edu.year}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {edu.results.map((res, rIdx) => (
+                          <div
+                            key={rIdx}
+                            className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#0d0d0d] border border-white/5 hover:border-white/20 transition-colors"
+                          >
+                            <span className="text-xs sm:text-sm text-gray-300 font-medium truncate">{res.subject}</span>
+                            <span
+                              className={`w-7 h-7 shrink-0 rounded-lg border flex items-center justify-center text-xs font-extrabold ${getGradeStyle(res.grade)}`}
+                            >
+                              {res.grade}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </section>
+
+            <section id="contact" className="py-16 scroll-mt-20">
+              <Reveal>
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="w-1.5 h-8 bg-[#e50914] rounded-full shadow-[0_0_12px_#e50914]" />
+                  <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Get In Touch</h2>
+                </div>
+              </Reveal>
+
+              <Reveal delay={100}>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <div
+                    onClick={() => handleCopy(CV_DATA.personalInfo.phone, "phone")}
+                    className="group cursor-pointer bg-[#141414] border border-white/5 hover:border-[#e50914] rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_10px_30px_-10px_rgba(229,9,20,0.4)]"
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="p-3 rounded-xl bg-[#e50914]/15 text-[#ff1e2d] group-hover:bg-[#e50914] group-hover:text-white transition-colors">
+                        <Icon name="Phone" className="w-5 h-5" />
+                      </div>
+                      <span className="text-xs text-gray-400 flex items-center gap-1">
+                        <Icon name={copiedField === "phone" ? "Check" : "Copy"} className={`w-3.5 h-3.5 ${copiedField === "phone" ? "text-green-400" : ""}`} />
+                        <span className={copiedField === "phone" ? "text-green-400" : ""}>{copiedField === "phone" ? "Copied!" : "Copy"}</span>
+                      </span>
+                    </div>
+                    <p className="text-xs uppercase tracking-wider text-gray-400 mb-1">Phone Number</p>
+                    <p className="text-lg font-bold text-white">{CV_DATA.personalInfo.phone}</p>
+                  </div>
+
+                  <div
+                    onClick={() => handleCopy(CV_DATA.personalInfo.email, "email")}
+                    className="group cursor-pointer bg-[#141414] border border-white/5 hover:border-[#e50914] rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_10px_30px_-10px_rgba(229,9,20,0.4)]"
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="p-3 rounded-xl bg-[#e50914]/15 text-[#ff1e2d] group-hover:bg-[#e50914] group-hover:text-white transition-colors">
+                        <Icon name="Mail" className="w-5 h-5" />
+                      </div>
+                      <span className="text-xs text-gray-400 flex items-center gap-1">
+                        <Icon name={copiedField === "email" ? "Check" : "Copy"} className={`w-3.5 h-3.5 ${copiedField === "email" ? "text-green-400" : ""}`} />
+                        <span className={copiedField === "email" ? "text-green-400" : ""}>{copiedField === "email" ? "Copied!" : "Copy"}</span>
+                      </span>
+                    </div>
+                    <p className="text-xs uppercase tracking-wider text-gray-400 mb-1">Email Address</p>
+                    <p className="text-base sm:text-lg font-bold text-white break-all">{CV_DATA.personalInfo.email}</p>
+                  </div>
+
+                  <div className="group bg-[#141414] border border-white/5 hover:border-[#e50914] rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_10px_30px_-10px_rgba(229,9,20,0.4)]">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="p-3 rounded-xl bg-[#e50914]/15 text-[#ff1e2d] group-hover:bg-[#e50914] group-hover:text-white transition-colors">
+                        <Icon name="MapPin" className="w-5 h-5" />
+                      </div>
+                      <Icon name="ChevronRight" className="w-4 h-4 text-gray-500 group-hover:text-[#e50914] transition-colors" />
+                    </div>
+                    <p className="text-xs uppercase tracking-wider text-gray-400 mb-1">Address</p>
+                    <p className="text-sm sm:text-base font-bold text-white leading-snug">{CV_DATA.personalInfo.address}</p>
+                  </div>
+                </div>
+              </Reveal>
+            </section>
+          </main>
+
+          <footer className="relative z-10 border-t border-white/10 bg-[#0d0d0d]/80 backdrop-blur-md py-8 no-print">
+            <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-gray-400">
+              <p>
+                © {new Date().getFullYear()} <span className="text-white font-semibold">{CV_DATA.name}</span> — Zylo Studio. All rights reserved.
+              </p>
+              <p className="flex items-center gap-1.5">
+                Designed with <span className="text-[#e50914]">♥</span> in Black & Red
+              </p>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
