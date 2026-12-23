@@ -18,9 +18,22 @@
       0%, 100% { opacity: 0.25; }
       50% { opacity: 0.5; }
     }
+    @keyframes slideFromRight {
+      0% {
+        opacity: 0;
+        transform: translateX(220px) scale(0.95);
+      }
+      100% {
+        opacity: 0.95;
+        transform: translateX(0) scale(1);
+      }
+    }
     .animate-float { animation: float 8s ease-in-out infinite; }
     .animate-float-delayed { animation: float 10s ease-in-out 2s infinite; }
     .animate-pulse-slow { animation: pulseSlow 6s ease-in-out infinite; }
+    .animate-slide-right-backdrop {
+      animation: slideFromRight 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+    }
     .bg-grid {
       background-size: 48px 48px;
       background-image:
@@ -61,6 +74,7 @@
       name: "W.A.P. Udithshal",
       title: "Graphic Designer",
       heroSubtitle: "Graphic Designer & Founder of Zylo Studio",
+      photo: "./profile.png",
       summary:
         "Motivated 19-year-old combining a Graphic Design certificate with practical computer and server-development skills. Quick learner, reliable troubleshooter, and comfortable working across visual and technical tasks to support a fast-paced team.",
       personalInfo: {
@@ -277,6 +291,7 @@
       const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
       const [copiedField, setCopiedField] = useState(null);
       const [scrolled, setScrolled] = useState(false);
+      const [photoFailed, setPhotoFailed] = useState(false);
 
       const navLinks = [
         { id: "home", label: "Home" },
@@ -428,7 +443,7 @@
           <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-28 pb-20">
             <section id="home" className="min-h-[82vh] flex flex-col justify-center py-10 lg:py-16">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-                <div className="lg:col-span-7 space-y-6">
+                <div className="lg:col-span-6 space-y-6">
                   <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e50914]/10 border border-[#e50914]/30 text-[#ff3b47] text-xs font-semibold tracking-wider uppercase">
                     <span className="w-2 h-2 rounded-full bg-[#e50914] animate-ping" />
                     Available for Freelance & Opportunities
@@ -487,10 +502,27 @@
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 flex justify-center">
-                  <div className="relative w-full max-w-sm">
+                {/* Right-Aligned Framed Backdrop Photo + Profile ID Card */}
+                <div className="lg:col-span-6 relative flex justify-end items-end min-h-[480px] sm:min-h-[610px]">
+                  {!photoFailed && CV_DATA.photo && (
+                    <div className="animate-slide-right-backdrop pointer-events-none relative w-[360px] sm:w-[490px] h-[460px] sm:h-[600px] z-0 select-none">
+                      <div className="w-full h-full rounded-[2rem] bg-gradient-to-tl from-[#e50914]/25 via-[#ff1e2d]/10 to-transparent blur-2xl absolute inset-0" />
+                      <img
+                        src={CV_DATA.photo}
+                        alt={CV_DATA.name}
+                        onError={() => setPhotoFailed(true)}
+                        className="relative w-full h-full object-cover object-top rounded-[2rem] opacity-90 drop-shadow-[0_0_45px_rgba(229,9,20,0.45)]"
+                        style={{
+                          WebkitMaskImage: "linear-gradient(to bottom, #000 72%, transparent 100%)",
+                          maskImage: "linear-gradient(to bottom, #000 72%, transparent 100%)",
+                        }}
+                      />
+                    </div>
+                  )}
+
+                  <div className="relative z-10 w-full max-w-[330px] sm:max-w-[350px] -ml-12 sm:-ml-24 mb-6 sm:mb-10 shrink-0">
                     <div className="absolute -inset-1 bg-gradient-to-br from-[#e50914] via-[#750006] to-transparent rounded-3xl blur-lg opacity-40 animate-pulse-slow" />
-                    <div className="relative bg-[#141414] border border-white/10 rounded-3xl p-7 shadow-2xl">
+                    <div className="relative bg-[#141414]/92 backdrop-blur-md border border-white/15 rounded-3xl p-6 sm:p-7 shadow-2xl">
                       <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
                         <div>
                           <p className="text-xs uppercase tracking-[0.2em] text-[#ff1e2d] font-bold">Profile ID</p>
