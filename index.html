@@ -129,6 +129,7 @@
       name: "W.A.P. Udithshal",
       title: "Graphic Designer",
       heroSubtitle: "Graphic Designer & Founder of Zylo Studio",
+      portfolioUrl: "https://zylostudiobyudithzal.framer.website/",
       photo: "./profile.png",
       cvImage: "./Udithshal_CV_2.jpg",
       summary:
@@ -458,6 +459,24 @@
         setCvModalOpen(true);
       };
 
+      const triggerCvDownload = async () => {
+        try {
+          const res = await fetch(CV_DATA.cvImage);
+          if (!res.ok) throw new Error("Fetch failed");
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "W.A.P._Udithshal_CV.jpg";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch {
+          window.print();
+        }
+      };
+
       const getGradeStyle = (grade) => {
         switch (grade) {
           case "A":
@@ -526,7 +545,7 @@
                   className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-[#e50914] border border-white/15 hover:border-[#e50914] text-sm font-medium text-white transition-all duration-300 hover:shadow-[0_0_20px_rgba(229,9,20,0.5)]"
                 >
                   <Icon name="Download" className="w-4 h-4" />
-                  <span>Print CV</span>
+                  <span>Download CV</span>
                 </button>
               </div>
 
@@ -557,7 +576,7 @@
                   className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm font-medium text-white hover:bg-[#e50914] transition-colors"
                 >
                   <Icon name="Download" className="w-4 h-4" />
-                  <span>Print / View CV</span>
+                  <span>Download CV</span>
                 </button>
               </div>
             )}
@@ -587,8 +606,9 @@
 
                   <div className="flex flex-wrap items-center gap-4 pt-2 no-print">
                     <a
-                      href="#experience"
-                      onClick={(e) => { e.preventDefault(); scrollTo("experience"); }}
+                      href={CV_DATA.portfolioUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#e50914] to-[#b80710] hover:from-[#ff1e2d] hover:to-[#e50914] text-white font-semibold text-sm sm:text-base transition-all duration-300 shadow-[0_0_25px_rgba(229,9,20,0.45)] hover:shadow-[0_0_35px_rgba(229,9,20,0.7)] hover:-translate-y-0.5"
                     >
                       <Icon name="ExternalLink" className="w-4 h-4 group-hover:rotate-12 transition-transform" />
@@ -600,7 +620,7 @@
                       className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#141414] hover:bg-[#1f1f1f] border border-white/15 hover:border-[#e50914]/60 text-white font-semibold text-sm sm:text-base transition-all duration-300 hover:-translate-y-0.5"
                     >
                       <Icon name="Download" className="w-4 h-4 text-[#ff1e2d]" />
-                      <span>Download / Print CV</span>
+                      <span>Download CV</span>
                     </button>
                   </div>
 
@@ -953,7 +973,7 @@
             </section>
           </main>
 
-          {/* CV Preview & Print Modal */}
+          {/* CV Preview & Download Modal */}
           {cvModalOpen && (
             <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 no-print">
               <div className="bg-[#141414] border border-white/15 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
@@ -964,11 +984,11 @@
                   </div>
                   <div className="flex items-center gap-2">
                     <button
-                      onClick={() => window.print()}
+                      onClick={triggerCvDownload}
                       className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#e50914] hover:bg-[#ff1e2d] text-xs font-semibold text-white transition-colors"
                     >
                       <Icon name="Download" className="w-3.5 h-3.5" />
-                      <span>Print / PDF</span>
+                      <span>Download CV</span>
                     </button>
                     <button
                       onClick={() => setCvModalOpen(false)}
