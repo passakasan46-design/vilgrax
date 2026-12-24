@@ -40,13 +40,68 @@
         linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
     }
+    .cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: #ff1e2d;
+      box-shadow: 0 0 14px rgba(255, 30, 45, 0.95);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate3d(-100px, -100px, 0);
+      transition: width 0.2s ease, height 0.2s ease, background 0.2s ease;
+    }
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(229, 9, 20, 0.55);
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate3d(-100px, -100px, 0);
+      transition: width 0.22s ease, height 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+    .cursor-active .cursor-dot {
+      width: 14px;
+      height: 14px;
+      background: #ff4d57;
+    }
+    .cursor-active .cursor-ring {
+      width: 48px;
+      height: 48px;
+      border-color: rgba(255, 30, 45, 0.9);
+      background: rgba(229, 9, 20, 0.08);
+    }
+    @media (pointer: coarse) {
+      .cursor-dot, .cursor-ring { display: none !important; }
+    }
     @media print {
       body {
-        background: #0a0a0a !important;
+        background: #ffffff !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .no-print { display: none !important; }
+      .no-print, .cursor-dot, .cursor-ring { display: none !important; }
+      .print-cv-sheet {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      .print-cv-sheet img {
+        width: 100% !important;
+        height: auto !important;
+        page-break-inside: avoid;
+      }
     }
   </style>
 </head>
@@ -75,6 +130,7 @@
       title: "Graphic Designer",
       heroSubtitle: "Graphic Designer & Founder of Zylo Studio",
       photo: "./profile.png",
+      cvImage: "./Udithshal_CV_2.jpg",
       summary:
         "Motivated 19-year-old combining a Graphic Design certificate with practical computer and server-development skills. Quick learner, reliable troubleshooter, and comfortable working across visual and technical tasks to support a fast-paced team.",
       personalInfo: {
@@ -286,12 +342,71 @@
       );
     };
 
+    const RedCursor = () => {
+      const dotRef = useRef(null);
+      const ringRef = useRef(null);
+
+      useEffect(() => {
+        let mouseX = -100;
+        let mouseY = -100;
+        let ringX = -100;
+        let ringY = -100;
+        let rafId = 0;
+
+        const onMove = (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          if (dotRef.current) {
+            dotRef.current.style.transform = `translate3d(${mouseX - 5}px, ${mouseY - 5}px, 0)`;
+          }
+          const interactive = e.target?.closest?.("a, button, [role='button'], .cursor-pointer");
+          document.body.classList.toggle("cursor-active", Boolean(interactive));
+        };
+
+        const onLeave = () => {
+          document.body.classList.remove("cursor-active");
+          if (dotRef.current) dotRef.current.style.transform = "translate3d(-100px, -100px, 0)";
+          if (ringRef.current) ringRef.current.style.transform = "translate3d(-100px, -100px, 0)";
+        };
+
+        const animate = () => {
+          ringX += (mouseX - ringX) * 0.16;
+          ringY += (mouseY - ringY) * 0.16;
+          if (ringRef.current) {
+            const isActive = document.body.classList.contains("cursor-active");
+            const offset = isActive ? 24 : 17;
+            ringRef.current.style.transform = `translate3d(${ringX - offset}px, ${ringY - offset}px, 0)`;
+          }
+          rafId = requestAnimationFrame(animate);
+        };
+
+        window.addEventListener("mousemove", onMove, { passive: true });
+        document.addEventListener("mouseleave", onLeave);
+        rafId = requestAnimationFrame(animate);
+
+        return () => {
+          window.removeEventListener("mousemove", onMove);
+          document.removeEventListener("mouseleave", onLeave);
+          cancelAnimationFrame(rafId);
+        };
+      }, []);
+
+      return (
+        <>
+          <div ref={ringRef} className="cursor-ring" />
+          <div ref={dotRef} className="cursor-dot" />
+        </>
+      );
+    };
+
     function App() {
       const [activeSection, setActiveSection] = useState("home");
       const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
       const [copiedField, setCopiedField] = useState(null);
       const [scrolled, setScrolled] = useState(false);
       const [photoFailed, setPhotoFailed] = useState(false);
+      const [cvModalOpen, setCvModalOpen] = useState(false);
+      const [cvImageFailed, setCvImageFailed] = useState(false);
 
       const navLinks = [
         { id: "home", label: "Home" },
@@ -337,6 +452,12 @@
         document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
       };
 
+      const openCvPreview = () => {
+        setMobileMenuOpen(false);
+        setCvImageFailed(false);
+        setCvModalOpen(true);
+      };
+
       const getGradeStyle = (grade) => {
         switch (grade) {
           case "A":
@@ -352,6 +473,8 @@
 
       return (
         <div className="min-h-screen bg-[#0a0a0a] text-gray-100 relative">
+          <RedCursor />
+
           <div className="fixed inset-0 pointer-events-none z-0 no-print">
             <div className="absolute inset-0 bg-grid" />
             <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#e50914]/20 rounded-full blur-[120px] animate-float" />
@@ -399,7 +522,7 @@
 
               <div className="hidden md:flex items-center gap-3">
                 <button
-                  onClick={() => window.print()}
+                  onClick={openCvPreview}
                   className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-[#e50914] border border-white/15 hover:border-[#e50914] text-sm font-medium text-white transition-all duration-300 hover:shadow-[0_0_20px_rgba(229,9,20,0.5)]"
                 >
                   <Icon name="Download" className="w-4 h-4" />
@@ -430,17 +553,17 @@
                   </button>
                 ))}
                 <button
-                  onClick={() => window.print()}
+                  onClick={openCvPreview}
                   className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm font-medium text-white hover:bg-[#e50914] transition-colors"
                 >
                   <Icon name="Download" className="w-4 h-4" />
-                  <span>Print / Download CV</span>
+                  <span>Print / View CV</span>
                 </button>
               </div>
             )}
           </header>
 
-          <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-28 pb-20">
+          <main className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-28 pb-20 no-print">
             <section id="home" className="min-h-[82vh] flex flex-col justify-center py-10 lg:py-16">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div className="lg:col-span-6 space-y-6">
@@ -473,7 +596,7 @@
                     </a>
 
                     <button
-                      onClick={() => window.print()}
+                      onClick={openCvPreview}
                       className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#141414] hover:bg-[#1f1f1f] border border-white/15 hover:border-[#e50914]/60 text-white font-semibold text-sm sm:text-base transition-all duration-300 hover:-translate-y-0.5"
                     >
                       <Icon name="Download" className="w-4 h-4 text-[#ff1e2d]" />
@@ -829,6 +952,56 @@
               </Reveal>
             </section>
           </main>
+
+          {/* CV Preview & Print Modal */}
+          {cvModalOpen && (
+            <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 no-print">
+              <div className="bg-[#141414] border border-white/15 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+                <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+                  <div>
+                    <h3 className="text-base font-bold text-white">CV Sheet Preview</h3>
+                    <p className="text-xs text-gray-400">{CV_DATA.cvImage}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => window.print()}
+                      className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#e50914] hover:bg-[#ff1e2d] text-xs font-semibold text-white transition-colors"
+                    >
+                      <Icon name="Download" className="w-3.5 h-3.5" />
+                      <span>Print / PDF</span>
+                    </button>
+                    <button
+                      onClick={() => setCvModalOpen(false)}
+                      className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white"
+                      aria-label="Close CV Preview"
+                    >
+                      <Icon name="X" className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+                <div className="p-5 overflow-auto flex justify-center bg-[#0a0a0a]">
+                  {!cvImageFailed ? (
+                    <img
+                      src={CV_DATA.cvImage}
+                      alt={`${CV_DATA.name} CV`}
+                      onError={() => setCvImageFailed(true)}
+                      className="w-full max-w-xl rounded-xl border border-white/10 object-contain"
+                    />
+                  ) : (
+                    <div className="text-center py-12 text-sm text-gray-400">
+                      <p className="text-white font-semibold mb-1">CV image not found</p>
+                      <p>Upload <span className="font-mono text-[#ff4d57]">Udithshal_CV_2.jpg</span> to the repository root.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Print-Only CV Sheet */}
+          <div className="hidden print-cv-sheet">
+            <img src={CV_DATA.cvImage} alt={`${CV_DATA.name} CV`} />
+          </div>
 
           <footer className="relative z-10 border-t border-white/10 bg-[#0d0d0d]/80 backdrop-blur-md py-8 no-print">
             <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-gray-400">
